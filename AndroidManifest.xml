@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.resonance.live" android:versionCode="3" android:versionName="0.1.2">
+ <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+ <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+ <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+ <application android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:icon="@drawable/icon" android:label="Resonance Live">
+  <receiver android:name=".Updates" android:exported="false"/>
+  <service android:name=".Updates$CheckJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+  <activity android:name=".Main" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <service android:name=".Wall" android:exported="true" android:permission="android.permission.BIND_WALLPAPER">
+   <intent-filter><action android:name="android.service.wallpaper.WallpaperService"/></intent-filter>
+   <meta-data android:name="android.service.wallpaper" android:resource="@xml/wall"/>
+  </service>
+ </application>
+</manifest>
