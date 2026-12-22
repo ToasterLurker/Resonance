@@ -15,7 +15,8 @@ class Scene {
     final Spectrum band=new Spectrum();
     final Bar bar=new Bar();
     final Bands bands=new Bands();
-    final float[] smooth=new float[48], mod=new float[18], hsv={0,.65f,1};
+    float[] mod=new float[18];
+    final float[] smooth=new float[48], hsv={0,.65f,1};
     Visualizer audio;
     byte[] fft;
     boolean demo;
@@ -24,6 +25,17 @@ class Scene {
     Scene(Context c){
         app=c.getApplicationContext();
         prefs=app.getSharedPreferences("mix",0);
+        if(!prefs.contains("count"))replace(new Mix.Stack(prefs.getAll()));
+    }
+    void replace(Mix.Stack stack){
+        SharedPreferences.Editor edit=prefs.edit().clear();
+        for(java.util.Map.Entry<String,Object> entry:stack.flatten().entrySet()){
+            Object value=entry.getValue();
+            if(value instanceof Integer)edit.putInt(entry.getKey(),(Integer)value);
+            else edit.putBoolean(entry.getKey(),(Boolean)value);
+        }
+        edit.apply();
+        mod=new float[stack.rows.size()*3];
     }
     void stop(){
         if(audio!=null){
@@ -62,7 +74,7 @@ class Scene {
         }catch(RuntimeException e){stop();status="Audio disconnected  ·  retry";}
     }
     int get(int layer,String key,int fallback){return prefs.getInt(layer+key,fallback);}
-    int route(int i,int p){return get(i,"map"+p,p==0?defaults[i]:4);}
+    int route(int i,int p){return get(i,"map"+p,p==0?defaults[get(i,"type",0)]:4);}
     float value(int i,int p){
         int s=route(i,p), n=i*3+p;
         float target=s==4?0:Math.min(1,bands.levels[s]*get(i,"gain",135)/100f);
@@ -75,13 +87,24 @@ class Scene {
         float w=c.getWidth(),h=c.getHeight(),u=Math.min(w,h),t=(now%3600000)/1000f;
         c.drawColor(0xff070a16);
         for(int n=0;n<48;n++)smooth[n]+=(bands.bars[n]-smooth[n])*.48f;
-        for(int i=0;i<6;i++){
-            if(!prefs.getBoolean("on"+i,i==0||i==2))continue;
-            float a=value(i,0),color=value(i,1),light=value(i,2);
-            float y=h*get(i,"y",50)/100f;
-            float scale=u*(.21f+.6f*a)*get(i,"size",100)/100f;
-            float alpha=get(i,"opacity",85)*.01f*(route(i,2)==4?1:.14f+.86f*light);
-            float hue=get(i,"hue",i==0?265:162+i*6)+150*color;
+        int total=prefs.getInt("count",0);
+        if(mod.length!=total*3)mod=new float[total*3];
+        for(int id=0;id<total;id++){
+            if(!prefs.getBoolean("on"+id,false))continue;
+            int i=get(id,"type",0);
+            float a=value(id,0),color=value(id,1),light=value(id,2);
+            float px=w*get(id,"x",50)/100f,py=h*get(id,"y",50)/100f;
+            int layout=get(id,"layout",0);
+            boolean side=i==2&&Mix.side(layout);
+            // Keep the spectrum's directional baseline when computing available bar height.
+            float ax=side?px:w*.5f;
+            float y=(side||i==5)?h*.5f:py;
+            int saved=c.save();
+            c.translate(px-ax,py-y);
+            c.rotate(get(id,"rotation",0),ax,y);
+            float scale=u*(.21f+.6f*a)*get(id,"size",100)/100f;
+            float alpha=get(id,"opacity",85)*.01f*(route(id,2)==4?1:.14f+.86f*light);
+            float hue=get(id,"hue",i==0?265:162+i*6)+150*color;
             pen.setStyle(Paint.Style.STROKE);
             pen.setStrokeCap(Paint.Cap.ROUND);
             pen.setStrokeWidth(u*.005f);
@@ -111,9 +134,8 @@ class Scene {
                 }
                 break;
             case 2:
-                int layout=get(2,"layout",0);
-                float position=get(2,"y",50)/100f;
-                int shape=get(2,"shape",0);
+                float position=get(id,side?"x":"y",50)/100f;
+                int shape=get(id,"shape",0);
                 for(int k=0;k<48;k++){
                     band.place(layout,k,48,w,h,position,scale*smooth[k]);
                     tint(hue+k*1.6f,alpha);
@@ -135,6 +157,7 @@ class Scene {
                     c.drawRoundRect(2,2,w-2,h-2,u*.065f,u*.065f,pen);
                 }
             }
+            c.restoreToCount(saved);
         }
     }
     void tint(float h,float opacity){

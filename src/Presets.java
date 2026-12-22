@@ -89,13 +89,7 @@ final class Presets {
         catch(IllegalArgumentException e){toast("Could not read preset");return;}
         if(restoring)bank.edit().remove("undo").apply();
         else bank.edit().putString("undo",Mix.encode(mix.getAll())).apply();
-        SharedPreferences.Editor edit=mix.edit().clear();
-        for(Map.Entry<String,Object> e:values.entrySet()){
-            Object v=e.getValue();
-            if(v instanceof Integer)edit.putInt(e.getKey(),(Integer)v);
-            else edit.putBoolean(e.getKey(),(Boolean)v);
-        }
-        edit.apply();
+        a.scene.replace(new Mix.Stack(values));
         a.refreshLayers();refresh();toast("Loaded "+name);
     }
 }

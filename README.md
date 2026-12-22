@@ -1,7 +1,9 @@
 # Resonance Live
 Native Android 10+ prototype. Java and hardware Canvas, one saved mix. Network access is used for GitHub updates. No audio is saved or uploaded.
  
-Open Spectrum → Edit → Layout to change how the bars move. Mirror and Side mirror grow in both directions. Up, Down, Left and Right grow from a fixed baseline. Ring out, Ring in and Ring both wrap the frequencies clockwise around a circle. Set Position near 85 for Up or Left and 15 for Down or Right to leave more space. Layout and bar shape save independently in each preset. Older presets use Mirror.
+Use + Add layer to append any effect. Edit → Duplicate inserts an independent copy immediately after the original. Copies initially overlap. Horizontal and Vertical place the anchor between 0% and 100%. Rotation turns clockwise around that point. Use − and + for single steps and ↺ to reset each axis. The preview and wallpaper clip at their edges. Presets include the whole layer list.
+
+Open Spectrum → Edit → Layout to change how the bars move. Mirror and Side mirror grow in both directions. Up, Down, Left and Right grow from a fixed baseline. Ring out, Ring in and Ring both wrap the frequencies clockwise around a circle. Set Vertical for Up and Down or Horizontal for Left and Right near 85 for Up or Left and 15 for Down or Right to leave more space. Layout and bar shape save independently in each preset. Older presets use Mirror.
 
 Open Spectrum → Edit → Bar shape to choose Rounded (original), Square, Diamond, Spikes, Blocks or Dots. One selection applies to all 48 bands and is saved for the app and live wallpaper.
 
@@ -17,7 +19,7 @@ Tap Edit on any layer. Size, hue and opacity each accept one source. Fixed disab
 Preview live wallpaper opens the system picker. Applying changes your wallpaper. Available destinations depend on the device. Wallpaper uses live input only. Check playback separately on the lock screen. Hidden wallpaper releases its visualizer. A previously visible wallpaper may need a visibility change after granting audio permission.
 
 ## Scope
-Six simultaneous effects, one instance each, fixed drawing order. No true widget, photo background, multiple presets, custom frequency ranges, beat tracking, multi-source modulation or album art yet. No guarantee of locked-screen capture or always-on display support.
+Six effect types with independent instances drawn in list order. No true widget, photo background, custom frequency ranges, beat tracking, multi-source modulation or album art yet. No guarantee of locked-screen capture or always-on display support.
 
 ## Updates
 

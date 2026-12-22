@@ -116,12 +116,12 @@ public class Main extends Activity {
         setContentView(root);
     }
     // Spectrum appearance
-    void shapes(LinearLayout body,boolean layout){
+    void shapes(LinearLayout body,boolean layout,int id){
         String[] names=layout?Spectrum.names:Bar.names;
         String key=layout?"layout":"shape";
         body.addView(label(layout?"Layout":"Bar shape",15,muted));
         LinearLayout[] choices=new LinearLayout[names.length];
-        int current=scene.get(2,key,0);
+        int current=scene.get(id,key,0);
         LinearLayout row=null;
         for(int n=0;n<choices.length;n++){
             final int shape=n;
@@ -160,7 +160,7 @@ public class Main extends Activity {
             tile.addView(label(names[n],13,Color.WHITE));
             selectTile(tile,n==current);
             tile.setOnClickListener(v->{
-                scene.prefs.edit().putInt("2"+key,shape).apply();
+                scene.prefs.edit().putInt(id+key,shape).apply();
                 for(LinearLayout option:choices)selectTile(option,option==v);
             });
         }
@@ -170,30 +170,68 @@ public class Main extends Activity {
         card(tile,selected?0xff16524e:0xff202842);
         tile.getChildAt(0).invalidate();
     }
-    void refreshLayers(){
-        layers.removeAllViews();
-        for(int i=0;i<6;i++)layer(i);
+    void refreshLayers(){refreshLayers(-1);}
+    Mix.Stack current(){return new Mix.Stack(scene.prefs.getAll());}
+    void showStack(Mix.Stack stack,int focus){
+        scene.replace(stack);
+        refreshLayers(focus);
     }
-    void layer(int i){
+    void refreshLayers(int focus){
+        layers.removeAllViews();
+        LinearLayout add=box(0);
+        layers.addView(add);
+        action(add,"+  Add layer",v->new AlertDialog.Builder(this)
+            .setTitle("Add effect").setItems(Scene.effects,(dialog,type)->{
+                Mix.Stack stack=current();
+                stack.add(type);
+                showStack(stack,stack.rows.size()-1);
+            }).show());
+        int total=scene.prefs.getInt("count",0);
+        int[] index=new int[Scene.effects.length];
+        for(int id=0;id<total;id++){
+            int type=scene.get(id,"type",0);
+            layer(id,type,Scene.effects[type]+" "+(++index[type]),id==focus);
+        }
+    }
+    void layer(int id,int type,String name,boolean expanded){
         LinearLayout group=box(1),head=box(0),body=box(1);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);
         layers.addView(group,lp);card(group,0xff12182b);
         group.setPadding(dp(10),dp(4),dp(10),dp(4));
         group.addView(head);group.addView(body);body.setVisibility(View.GONE);
-        Switch toggle=new Switch(this);toggle.setText(Scene.effects[i]);toggle.setTextSize(17);
-        toggle.setChecked(scene.prefs.getBoolean("on"+i,i==0||i==2));
-        toggle.setOnCheckedChangeListener((v,b)->scene.prefs.edit().putBoolean("on"+i,b).apply());
+        Switch toggle=new Switch(this);toggle.setText(name);toggle.setTextSize(16);
+        toggle.setChecked(scene.prefs.getBoolean("on"+id,false));
+        toggle.setOnCheckedChangeListener((v,b)->scene.prefs.edit().putBoolean("on"+id,b).apply());
         head.addView(toggle,new LinearLayout.LayoutParams(0,dp(52),2));
-        action(head,"Edit  +",v->{
+        TextView button=action(head,"Edit  +",v->{
             boolean open=body.getVisibility()!=View.VISIBLE;
+            if(open&&body.getChildCount()==0)editLayer(body,id,type,name);
             body.setVisibility(open?View.VISIBLE:View.GONE);
             ((TextView)v).setText(open?"Close  −":"Edit  +");
+            if(open)group.post(()->scroll.scrollTo(0,layers.getTop()+group.getTop()));
         });
-        if(i==2){
-            shapes(body,true);
-            slider(body,i,"y","Position",50,100);
-            body.addView(label("Position moves sideways layouts left to right and all others top to bottom.",13,muted));
-            shapes(body,false);
+        if(expanded)button.performClick();
+    }
+    void editLayer(LinearLayout body,int i,int type,String name){
+        LinearLayout tools=box(0);body.addView(tools);
+        action(tools,"Duplicate",v->{
+            Mix.Stack stack=current();
+            stack.duplicate(i);
+            showStack(stack,i+1);
+        });
+        action(tools,"Remove",v->new AlertDialog.Builder(this).setTitle("Remove "+name+"?")
+            .setMessage("Saved presets will stay unchanged.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,n)->{
+                Mix.Stack stack=current();
+                stack.rows.remove(i);
+                showStack(stack,-1);
+            }).show());
+        transform(body,i,"x","Horizontal",50,100);
+        transform(body,i,"y","Vertical",50,100);
+        transform(body,i,"rotation","Rotation",0,359);
+        if(type==2){
+            shapes(body,true,i);
+            shapes(body,false,i);
         }
         for(int p=0;p<3;p++){
             final int index=p;
@@ -209,9 +247,31 @@ public class Main extends Activity {
         }
         slider(body,i,"gain","Sensitivity",135,300);
         slider(body,i,"size","Scale",100,200);
-        slider(body,i,"hue","Base hue",i==0?265:162+i*6,359);
+        slider(body,i,"hue","Base hue",type==0?265:162+type*6,359);
         slider(body,i,"opacity","Opacity",85,100);
-        if(i!=5&&i!=2)slider(body,i,"y","Vertical position",50,100);
+
+    }
+    void transform(LinearLayout body,int id,String key,String name,int start,int max){
+        String unit=key.equals("rotation")?"°":"%";
+        LinearLayout row=box(0);body.addView(row);
+        TextView title=label("",14,muted);
+        row.addView(title,new LinearLayout.LayoutParams(0,-2,3));
+        SeekBar bar=new SeekBar(this);
+        bar.setMax(max);
+        bar.setProgress(scene.get(id,key,start));
+        title.setText(name+"   "+bar.getProgress()+unit);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar v,int n,boolean user){
+                title.setText(name+"   "+n+unit);
+                scene.prefs.edit().putInt(id+key,n).apply();
+            }
+            public void onStartTrackingTouch(SeekBar v){}
+            public void onStopTrackingTouch(SeekBar v){}
+        });
+        action(row,"−",v->bar.setProgress(bar.getProgress()-1)).setContentDescription("Decrease "+name);
+        action(row,"+",v->bar.setProgress(bar.getProgress()+1)).setContentDescription("Increase "+name);
+        action(row,"↺",v->bar.setProgress(start)).setContentDescription("Reset "+name);
+        body.addView(bar,-1,dp(40));
     }
     void slider(LinearLayout b,int i,String key,String name,int start,int max){
         int val=scene.get(i,key,start);
