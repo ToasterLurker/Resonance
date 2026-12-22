@@ -18,8 +18,8 @@ async function applyScene(target){
    if(!pictures.get(id)||sessionPictures.has(id))throw Error('Wait for your photos to finish saving or replace any missing images.')
   }
   const preview=document.createElement('canvas');
-  preview.width=target==='widget'?540:420;
-  preview.height=target==='widget'?324:Math.round(420*innerHeight/innerWidth);
+  preview.width=target==='widget'?540:canvas.width;
+  preview.height=target==='widget'?324:canvas.height;
   render(preview.getContext('2d'),preview.width,preview.height,clock,copy(mix));
   const json=JSON.stringify(mix);
   if(target==='wall')localStorage.setItem('wallMix',json);

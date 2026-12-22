@@ -54,3 +54,16 @@ input.hueTrack{appearance:none;height:14px;border-radius:8px;background:linear-g
 .hueTrack::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border:3px solid white;box-shadow:0 0 0 1px #080d22;border-radius:50%;background:transparent}
 .pointMode .overlay,.pointMode .pivot,.pointMode .gestureHint,.pointMode .finish{display:none}
 .pointMode canvas{cursor:crosshair}
+/* Frame the phone display once. Expansion changes only the displayed scale. */
+#stage{display:grid;place-items:center;background:#060914}
+#sceneFrame{position:relative;overflow:hidden;box-shadow:0 0 0 1px #384056;background:#050813}
+#stage:not(.full) #sceneFrame{border-radius:9px}
+#stage.full{background:#050813}
+.expanded,.expanded body{overflow:hidden}
+.expanded .monitor{position:static}
+@media(max-width:780px) and (orientation:portrait){
+ #stage:not(.full){height:40dvh}
+ #stage:not(.full) .overlay{flex-direction:column}
+ #stage:not(.full) .gestureHint{max-width:21%;font-size:.7rem;padding:5px;white-space:normal}
+ #stage:not(.full) .finish{padding:6px 9px}
+}

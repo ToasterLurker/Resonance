@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090c14"><title>Resonance Live</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 14v4M9.5 8v16M16 3v26M22.5 11v10M29 14v4"/></svg>Resonance <small>0.2.0</small></div><button id="about" class="primary" aria-label="Wallpaper, widget and settings">Apply</button></header>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 14v4M9.5 8v16M16 3v26M22.5 11v10M29 14v4"/></svg>Resonance <small>0.2.1</small></div><button id="about" class="primary" aria-label="Wallpaper, widget and settings">Apply</button></header>
 <main>
 <section class="monitor">
-<div id="stage"><canvas aria-label="Live visualizer"></canvas>
+<div id="stage"><div id="sceneFrame"><canvas aria-label="Live visualizer"></canvas></div>
 <div class="overlay"><button id="pause" aria-label="Pause animation"></button><button id="expand" aria-label="Toggle fullscreen"></button></div>
 </div>
 <div id="source"><button id="demo">Demo</button><button id="file">Audio file</button><button id="mic">Playback</button></div>

@@ -35,7 +35,23 @@ public class Studio extends Activity {
             .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(this,Wall.class)));}
         catch(RuntimeException ex){toast("Select Resonance Live in your live wallpaper picker.");}
     }
+    boolean expanded;
+    void expand(boolean on){
+        expanded=on;
+        getWindow().getDecorView().setSystemUiVisibility(on?5894:0);
+        page.requestApplyInsets();
+    }
+    public void onBackPressed(){
+        if(expanded){expand(false);page.evaluateJavascript("setExpanded(false)",null);}
+        else super.onBackPressed();
+    }
     class Bridge {
+        @JavascriptInterface public String displaySize(){
+            android.graphics.Point p=new android.graphics.Point();
+            getWindowManager().getDefaultDisplay().getRealSize(p);
+            return "["+Math.max(1,p.x)+","+Math.max(1,p.y)+"]";
+        }
+        @JavascriptInterface public void expand(boolean on){runOnUiThread(()->Studio.this.expand(on));}
         @JavascriptInterface public String sample(){synchronized(scene){return LocalPage.sample(scene);}}
         @JavascriptInterface public void listen(boolean want){runOnUiThread(()->playback(want));}
         @JavascriptInterface public void classic(){runOnUiThread(()->startActivity(new Intent(Studio.this,Main.class)));}
@@ -65,7 +81,8 @@ public class Studio extends Activity {
         scene=new Scene(this);
         page=LocalPage.create(this);
         page.setOnApplyWindowInsetsListener((v,in)->{
-            v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());
+            if(expanded)v.setPadding(0,0,0,0);
+            else v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());
             return in;
         });
         page.addJavascriptInterface(new Bridge(),"Native");

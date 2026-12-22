@@ -197,18 +197,32 @@ $('#mic').onclick=()=>{
 function pauseIcon(){const p=$('#pause');p.innerHTML=icon(paused?'M7 4v16l13-8z':'M8 5v14M16 5v14');p.setAttribute('aria-label',paused?'Resume animation':'Pause animation')}
 $('#pause').onclick=()=>{paused=!paused;pauseIcon()};
 $('#expand').innerHTML=icon('M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6');
-$('#expand').onclick=async()=>{
- if(document.fullscreenElement){await document.exitFullscreen();return}
- if(stage.classList.contains('full')){stage.classList.remove('full');return}
- stage.classList.add('full')
-};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')stage.classList.remove('full')});
+function setExpanded(on){
+ stage.classList.toggle('full',on);
+ document.documentElement.classList.toggle('expanded',on);
+ Native.expand(on);
+ fitScene()
+}
+function fitScene(){
+ const box=$('#sceneFrame');
+ const [sw,sh]=JSON.parse(Native.displaySize());
+ const factor=1024/Math.max(sw,sh);
+ const w=Math.max(1,Math.round(sw*factor)),h=Math.max(1,Math.round(sh*factor));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const scale=Math.min(stage.clientWidth/w,stage.clientHeight/h);
+ box.style.width=(w*scale)+'px';box.style.height=(h*scale)+'px';
+}
+new ResizeObserver(fitScene).observe(stage);
+window.addEventListener('resize',fitScene);
+window.addEventListener('orientationchange',()=>setTimeout(fitScene,200));
+fitScene();
+$('#expand').onclick=()=>setExpanded(!stage.classList.contains('full'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});
 function frame(now){
  requestAnimationFrame(frame);if(now-prev<1000/45)return;
  const dt=Math.min(.06,(now-prev)/1000);prev=now;
- const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
- if(w<5||h<5)return;
- if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
+ const w=canvas.width,h=canvas.height;
+ if(!canvas.clientWidth||!canvas.clientHeight)return;
  if(!paused){
   clock+=dt;
   if(mode==='mic'){
@@ -218,6 +232,8 @@ function frame(now){
   }else if(mode==='file'&&analyser){analyser.getByteFrequencyData(fft);signal(clock,fft,context.sampleRate)}
   else signal(clock)
  }
- render(ctx,w,h,clock,mix,false,paused);outline(ctx,w,h)
+ render(ctx,w,h,clock,mix,false,paused);
+ const cw=canvas.clientWidth,ch=canvas.clientHeight;
+ ctx.save();ctx.scale(w/cw,h/ch);outline(ctx,cw,ch);ctx.restore()
 }
 

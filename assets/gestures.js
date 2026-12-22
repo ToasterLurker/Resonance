@@ -1,5 +1,5 @@
 const fingers=new Map(),hitCanvas=document.createElement('canvas'),hitCtx=hitCanvas.getContext('2d',{willReadFrequently:true});
-const hint=item(stage,'div','','gestureHint'),anchor=item(stage,'div','','pivot');
+const hint=item(stage,'div','','gestureHint'),anchor=item($('#sceneFrame'),'div','','pivot');
 let base,selected,previous;
 function updateHint(){
  const l=currentLayer();
@@ -12,7 +12,7 @@ function pickLayer(x,y,w,h){
  // Test the drawn pixels in a small neighborhood, front to back.
  hitCanvas.width=33;hitCanvas.height=33;hitCtx.translate(16-x,16-y);
  for(let i=mix.length-1;i>=0;i--){
-  hitCtx.clearRect(x-16,y-16,33,33);render(hitCtx,w,h,clock,[mix[i]],true);
+  hitCtx.clearRect(x-16,y-16,33,33);hitCtx.save();hitCtx.scale(w/canvas.width,h/canvas.height);render(hitCtx,canvas.width,canvas.height,clock,[mix[i]],true);hitCtx.restore();
   const data=hitCtx.getImageData(0,0,33,33).data;
   for(let p=3;p<data.length;p+=4)if(data[p]>5)return i
  }
