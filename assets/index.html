@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090c14"><title>Resonance Live</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 14v4M9.5 8v16M16 3v26M22.5 11v10M29 14v4"/></svg>Resonance <small>0.2.0</small></div><button id="about" class="primary" aria-label="Wallpaper, widget and settings">Apply</button></header>
+<main>
+<section class="monitor">
+<div id="stage"><canvas aria-label="Live visualizer"></canvas>
+<div class="overlay"><button id="pause" aria-label="Pause animation"></button><button id="expand" aria-label="Toggle fullscreen"></button></div>
+</div>
+<div id="source"><button id="demo">Demo</button><button id="file">Audio file</button><button id="mic">Playback</button></div>
+<input type="file" id="pick" accept="audio/*" hidden>
+<audio controls hidden></audio>
+<div role="status" id="status">Simulated audio · No microphone in use</div>
+</section>
+<section class="controls"><nav><button class="active" id="layers">Layers</button><button id="presets">Presets</button></nav>
+<div id="content"></div></section>
+</main>
+<dialog><form method="dialog"><div class="line"><h2 id="title"></h2><button aria-label="Close" class="close">×</button></div></form><div id="inside"></div></dialog>
+<script src="color.js"></script><script src="ripples.js"></script><script src="landscape.js"></script><script src="scene.js"></script><script src="mix.js"></script><script src="app.js"></script><script src="assets.js"></script><script src="groups.js"></script><script src="boundary.js"></script><script src="gestures.js"></script><script src="studio.js"></script></body></html>

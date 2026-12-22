@@ -98,7 +98,8 @@ public class Main extends Activity {
         action(row,"Full screen",v->immersive(true));
         editor.addView(label("Live uses Android’s audio permission to analyze device playback. No recording is saved. Tap the visual to enter or exit full screen.",13,muted));
         row=box(0);editor.addView(row);
-        action(row,"Preview live wallpaper",v->{
+        action(row,"Use classic wallpaper",v->{
+            SceneWidget.prefs(this).edit().remove("wall").putLong("revision",SystemClock.elapsedRealtimeNanos()).apply();
             try{
                 startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
                     .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,new ComponentName(this,Wall.class)));

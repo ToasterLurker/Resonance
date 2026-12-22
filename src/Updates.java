@@ -18,7 +18,7 @@ public class Updates extends BroadcastReceiver {
     private static final int JOB=812;
     private static final ExecutorService worker=Executors.newSingleThreadExecutor();
     private static final Handler ui=new Handler(Looper.getMainLooper());
-    private static Main active;
+    private static Activity active;
     private static TextView label;
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences("updates",0);}
     private static boolean enabled(Context c){return prefs(c).getBoolean("auto",true);}
@@ -73,6 +73,8 @@ public class Updates extends BroadcastReceiver {
         });
         schedule(a);
     }
+    static void studio(Studio c){active=c;label=null;schedule(c);if(enabled(c))queue(c.getApplicationContext(),false);}
+    static void pause(Studio c){if(active==c)active=null;}
     static void resume(Main a){
         active=a;label=a.updateStatus;
         label.setText(prefs(a).getString("status","Updates from GitHub Releases"));

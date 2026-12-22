@@ -7,7 +7,7 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 mkdir "$OUT/classes"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -o "$OUT/app.apk" "$OUT/res.zip"
+"$BT/aapt2" link -A assets -I "$JAR" --manifest AndroidManifest.xml -o "$OUT/app.apk" "$OUT/res.zip"
 if [ -n "${ECJ:-}" ]; then
  java -jar "$ECJ" -proc:none -1.8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -d "$OUT/classes" src/*.java
 else
