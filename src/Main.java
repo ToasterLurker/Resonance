@@ -9,7 +9,7 @@ import android.widget.*;
 
 public class Main extends Activity {
     Scene scene;
-    LinearLayout root,editor;
+    LinearLayout root,editor,layers;
     ScrollView scroll;
     TextView info,source;
     TextView updateStatus;
@@ -84,7 +84,10 @@ public class Main extends Activity {
         scroll=new ScrollView(this);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,6));
         editor=box(1);editor.setPadding(dp(15),dp(8),dp(15),dp(32));scroll.addView(editor);
-        editor.addView(label("Resonance",26,Color.WHITE));
+        String version="";
+        try{version="  ·  v"+getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+        catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
+        editor.addView(label("Resonance"+version,22,Color.WHITE));
         info=label("Live input off",14,mint);editor.addView(info);
         LinearLayout row=box(0);editor.addView(row);
         action(row,"Live / retry",v->live());
@@ -106,7 +109,9 @@ public class Main extends Activity {
         CheckBox awake=new CheckBox(this);awake.setText("Keep screen awake in app");
         awake.setOnCheckedChangeListener((v,b)->root.setKeepScreenOn(b));editor.addView(awake);
         editor.addView(label("MIX   /   AUTO-SAVED",12,mint));
-        for(int i=0;i<6;i++)layer(i);
+        new Presets(this).controls();
+        layers=box(1);editor.addView(layers);
+        refreshLayers();
         Updates.controls(this);
         setContentView(root);
     }
@@ -152,10 +157,14 @@ public class Main extends Activity {
         card(tile,selected?0xff16524e:0xff202842);
         tile.getChildAt(0).invalidate();
     }
+    void refreshLayers(){
+        layers.removeAllViews();
+        for(int i=0;i<6;i++)layer(i);
+    }
     void layer(int i){
         LinearLayout group=box(1),head=box(0),body=box(1);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);
-        editor.addView(group,lp);card(group,0xff12182b);
+        layers.addView(group,lp);card(group,0xff12182b);
         group.setPadding(dp(10),dp(4),dp(10),dp(4));
         group.addView(head);group.addView(body);body.setVisibility(View.GONE);
         Switch toggle=new Switch(this);toggle.setText(Scene.effects[i]);toggle.setTextSize(17);

@@ -3,6 +3,8 @@ Native Android 10+ prototype. Java and hardware Canvas, one saved mix. Network a
  
 Open Spectrum → Edit → Bar shape to choose Rounded (original), Square, Diamond, Spikes, Blocks or Dots. One selection applies to all 48 bands and is saved for the app and live wallpaper.
 
+Use Save as to name a snapshot before experimenting. Presets contains your saves and four built-in mixes. Loading replaces the active mix in the app and wallpaper. Undo load returns to the mix immediately before the last load. Saving under an existing name asks before replacing it. Deleting a saved mix leaves the active one intact.
+
 ## Try it
 Install the test APK and open Resonance. Demo generates synthetic levels only in the app. Tap the visual to toggle full screen. Play YouTube Music on the phone, tap Live / retry and allow audio access. Android calls this microphone permission. The app requests Visualizer session 0, the device output mix. Check for moving spectrum bars and “Live · output detected”. Pause for several seconds to confirm the signal disappears. Some layers drift even in silence. Other apps can contribute audio.
 
