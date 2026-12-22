@@ -65,6 +65,12 @@ public class Updates extends BroadcastReceiver {
             catch(ActivityNotFoundException e){status(a,"Open Install unknown apps in Settings.");}
         });
         a.updateStatus=a.label("",13,a.muted); group.addView(a.updateStatus);
+        LinearLayout fallback=a.box(0);group.addView(fallback);
+        a.action(fallback,"Try file installer",v->worker.execute(()->check(a.getApplicationContext(),true,true)));
+        a.action(fallback,"GitHub release",v->{
+            try{a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"latest")));}
+            catch(ActivityNotFoundException e){status(a,"No browser available");}
+        });
         schedule(a);
     }
     static void resume(Main a){
@@ -114,26 +120,42 @@ public class Updates extends BroadcastReceiver {
             &&next>installed.getLongVersionCode()&&apk.signingInfo!=null
             &&java.util.Arrays.equals(installed.signingInfo.getApkContentsSigners(),apk.signingInfo.getApkContentsSigners());
     }
-    private static void check(Context c,boolean manual){
+    private static void check(Context c,boolean manual){check(c,manual,false);}
+    private static void check(Context c,boolean manual,boolean fileInstaller){
         SharedPreferences p=prefs(c);
         if(!manual&&!enabled(c))return;
         long now=System.currentTimeMillis();
-        if(now-p.getLong("pending",0)<120000)return;
+
         File file=new File(c.getCacheDir(),"release.apk");
         try{
             PackageManager pm=c.getPackageManager();
             PackageInfo mine=pm.getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNING_CERTIFICATES);
+            long installed=mine.getLongVersionCode();
             long next=p.getLong("next",0);
-            if(next<=mine.getLongVersionCode()||!verified(c,file,mine,next)){
+            if(next<=installed){
+                p.edit().remove("pending").remove("session").remove("held").apply();
+            }else if(UpdatePolicy.busy(now,p.getLong("pending",0))){
+                if(manual)status(c,"Install in progress · check for an Android prompt. Retry after two minutes.");
+                return;
+            }else if(p.contains("session")){
+                int old=p.getInt("session",-1);
+                hold(c,"Install timed out · tap Check for updates to try again");
+                try{pm.getPackageInstaller().abandonSession(old);}catch(RuntimeException ignored){}
+            }
+            boolean held=p.getLong("held",-1)==next;
+            if(!manual&&held&&now-p.getLong("lastPoll",0)<1800000)return;
+            if(manual||held||next<=installed||!verified(c,file,mine,next)){
                 if(!manual&&now-p.getLong("checked",0)<1800000&&p.getLong("installed",0)==mine.getLongVersionCode())return;
-                status(c,"Checking GitHub…");
+                if(!held||manual)status(c,"Checking GitHub…");
                 ByteArrayOutputStream buf=new ByteArrayOutputStream();
                 download("latest/download/version.txt",buf,32);
                 next=Long.parseLong(buf.toString("US-ASCII").trim());
-                if(next<=mine.getLongVersionCode()){
+                p.edit().putLong("lastPoll",now).apply();
+                if(!UpdatePolicy.automaticRetryAllowed(p.getLong("held",-1),next,manual))return;
+                if(next<=installed){
                     p.edit().putLong("checked",now).putLong("installed",mine.getLongVersionCode()).apply();
                     status(c,"Up to date · "+mine.versionName);
-                    file.delete();return;
+                    file.delete();UpdateFile.apk(c).delete();return;
                 }
                 status(c,"Downloading build "+next+"…");
                 try(OutputStream out=new FileOutputStream(file)){
@@ -148,16 +170,33 @@ public class Updates extends BroadcastReceiver {
             if(!pm.canRequestPackageInstalls()){
                 status(c,"Update ready · enable Install access, then check again");return;
             }
-            install(c,file);
+            if(fileInstaller){
+                // Keep the shared file separate from downloads and suppress automatic retries while away.
+                java.nio.file.Files.move(file.toPath(),UpdateFile.apk(c).toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                hold(c,"Confirm in Android · if it fails, note the installer message");
+                ui.post(()->{
+                    if(active==null){status(c,"Keep Resonance open and tap Try file installer again");return;}
+                    try{
+                        active.startActivity(new Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(UpdateFile.URI,UpdateFile.MIME)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                    }catch(RuntimeException e){status(c,"File installer unavailable · use GitHub release");}
+                });
+                return;
+            }
+            try{install(c,file,manual);}
+            catch(Exception problem){hold(c,"Installer error · "+problem.getClass().getSimpleName()+" · "+problem.getMessage());}
         }catch(FileNotFoundException e){status(c,"No published update available yet");}
         catch(Exception e){status(c,"Update check failed · "+e.getClass().getSimpleName()+". Tap Check for updates to retry.");}
     }
-    private static void install(Context c,File file)throws Exception{
+    private static void install(Context c,File file,boolean manual)throws Exception{
         PackageInstaller manager=c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setAppPackageName(c.getPackageName());
         params.setSize(file.length());
-        if(Build.VERSION.SDK_INT>=31)params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        if(Build.VERSION.SDK_INT>=31)params.setRequireUserAction(manual?
+            PackageInstaller.SessionParams.USER_ACTION_REQUIRED:PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id=manager.createSession(params);
         try(PackageInstaller.Session s=manager.openSession(id)){
             try(InputStream in=new FileInputStream(file);OutputStream out=s.openWrite("base.apk",0,file.length())){
@@ -165,11 +204,11 @@ public class Updates extends BroadcastReceiver {
                 while((n=in.read(bytes))!=-1)out.write(bytes,0,n);
                 s.fsync(out);
             }
-            Intent result=new Intent(c,Updates.class);
+            Intent result=new Intent(c,Updates.class).putExtra("replySession",id);
             int flags=PendingIntent.FLAG_UPDATE_CURRENT;
             if(Build.VERSION.SDK_INT>=31)flags|=PendingIntent.FLAG_MUTABLE;
             PendingIntent reply=PendingIntent.getBroadcast(c,id,result,flags);
-            prefs(c).edit().putLong("pending",System.currentTimeMillis()).apply();
+            prefs(c).edit().putInt("session",id).putLong("pending",System.currentTimeMillis()).commit();
             status(c,"Installing update…");
             s.commit(reply.getIntentSender());
         }catch(Exception e){
@@ -177,17 +216,33 @@ public class Updates extends BroadcastReceiver {
             manager.abandonSession(id);throw e;
         }
     }
+    private static void hold(Context c,String reason){
+        SharedPreferences p=prefs(c);
+        p.edit().putLong("held",p.getLong("next",-1)).remove("pending").remove("session").apply();
+        status(c,reason);
+    }
     public void onReceive(Context c,Intent result){
+        SharedPreferences p=prefs(c);
+        int id=result.getIntExtra("replySession",-1);
+        // Ignore late callbacks from an abandoned session, including STATUS_FAILURE_ABORTED.
+        if(!UpdatePolicy.current(p.getInt("session",-1),id))return;
         int code=result.getIntExtra(PackageInstaller.EXTRA_STATUS,PackageInstaller.STATUS_FAILURE);
         if(code==PackageInstaller.STATUS_PENDING_USER_ACTION){
             Intent confirm=result.getParcelableExtra(Intent.EXTRA_INTENT);
             if(active!=null&&confirm!=null){
-                try{active.startActivity(confirm);return;}catch(RuntimeException ignored){}
+                try{
+                    status(c,"Waiting for Android approval…");
+                    active.startActivity(confirm);
+                    return;
+                }catch(RuntimeException ignored){}
             }
-            int id=result.getIntExtra(PackageInstaller.EXTRA_SESSION_ID,-1);
-            if(id>=0)try{c.getPackageManager().getPackageInstaller().abandonSession(id);}catch(RuntimeException ignored){}
-            status(c,"Update needs approval · open Resonance Live and check again");
-        }else status(c,code==PackageInstaller.STATUS_SUCCESS?"Update installed":"Update stopped · tap Check for updates to retry");
-        prefs(c).edit().remove("pending").apply();
+            hold(c,"Update needs approval · tap Check for updates with this screen open");
+            try{c.getPackageManager().getPackageInstaller().abandonSession(id);}catch(RuntimeException ignored){}
+        }else if(code==PackageInstaller.STATUS_SUCCESS){
+            p.edit().remove("session").remove("pending").remove("held").remove("checked").apply();
+            status(c,"Update installed");
+        }else{
+            hold(c,UpdatePolicy.failure(code,result.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
+        }
     }
 }

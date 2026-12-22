@@ -22,6 +22,8 @@ Preview live wallpaper opens the system picker. Applying changes your wallpaper.
 Six effect types with independent instances drawn in list order. No true widget, photo background, custom frequency ranges, beat tracking, multi-source modulation or album art yet. No guarantee of locked-screen capture or always-on display support.
 
 ## Updates
+ 
+Manual checks fetch the latest release again and request Android confirmation. After a failed install the app displays the Android status and waits for a manual retry or a newer build. Use Try file installer to open a verified update via Android’s file handler. Alternatively, tap GitHub release and install the APK over the existing app to keep presets.
 
 Install Resonance Live once, then open Install access and allow this app as an installation source if you want automatic updates. The prototype has a different app ID and its settings stay separate. The update checkbox controls checks on resume and a network job scheduled roughly every six hours. Android can delay jobs or require confirmation. Open the app and tap Check for updates to retry. Automatic updates may restart the app. The download is checked against the installed package, signing certificate and expected higher version code. No GitHub login is needed on the phone.
 
