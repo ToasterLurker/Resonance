@@ -67,3 +67,6 @@ input.hueTrack{appearance:none;height:14px;border-radius:8px;background:linear-g
  #stage:not(.full) .gestureHint{max-width:21%;font-size:.7rem;padding:5px;white-space:normal}
  #stage:not(.full) .finish{padding:6px 9px}
 }
+header .tools{flex-wrap:nowrap;gap:4px;margin:0}
+header .tools button{padding:6px 9px;font-size:.82rem}
+@media(max-width:390px){header .brand small{display:none}}

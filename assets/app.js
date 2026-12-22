@@ -10,9 +10,9 @@ paths.push('M6 19a5 5 0 0 1 0-10a6 6 0 0 1 12 1a4.5 4.5 0 0 1 0 9Z','M2 7Q9 6 12
 function icon(path){return '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
 function item(parent,tag,text='',cls=''){const v=document.createElement(tag);v.textContent=text;v.className=cls;parent.append(v);return v}
 function btn(p,text,click,cls=''){const b=item(p,'button',text,cls);b.onclick=click;return b}
-let mix=copy(livingLake),saved=[],undo=null,hidden=[],tab=0,open=-1;
-try{const state=JSON.parse(localStorage.getItem('resonance1'));if(state){mix=state.mix;saved=state.saved;hidden=state.hidden||[]}}catch{}
-function persist(){try{localStorage.setItem('resonance1',JSON.stringify({mix,saved,hidden}))}catch{statusLine.textContent='Storage unavailable. Changes last for this session.'}}
+let portraitFit=false,mix=copy(livingLake),saved=[],undo=null,hidden=[],tab=0,open=-1;
+try{const state=JSON.parse(localStorage.getItem('resonance1'));if(state){portraitFit=!!state.portraitFit;mix=state.mix;saved=state.saved;hidden=state.hidden||[]}}catch{}
+function persist(){try{localStorage.setItem('resonance1',JSON.stringify({mix,saved,hidden,portraitFit}))}catch{statusLine.textContent='Storage unavailable. Changes last for this session.'}}
 function modal(title){$('#title').textContent=title;const area=$('#inside');area.replaceChildren();if(!dialog.open)dialog.showModal();return area}
 function ask(title,go){const box=modal(title);btn(box,'Confirm',()=>{dialog.close();go()},'primary block')}
 function effect(p,l,name,fn,extra){
@@ -149,6 +149,7 @@ function drawUI(index=-1,scroll=false,child=-1){
  if(undo)btn(r,'Undo load',()=>{({mix,hidden}=undo);undo=null;tab=0;drawUI()});
  if(tab){
   item(panel,'h3','My presets');
+  if(portraitLake(mix,portraitAspect,true))btn(panel,"Fit current lake to screen",()=>fitCurrentLake(false),"block");
   if(!saved.length)item(panel,'p','Save a mix to keep it on this device.','hint');
   saved.forEach((x,i)=>{let row=item(panel,'div','','preset');let b=btn(row,'',()=>loadMix(x.mix,x.hidden),'row');item(b,'b',x.name);btn(row,'Delete',()=>ask('Delete '+x.name+'?',()=>{saved.splice(i,1);drawUI()}),'danger')});
   item(panel,'h3','Built in');

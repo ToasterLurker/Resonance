@@ -27,3 +27,17 @@ async function applyScene(target){
   dialog.close()
  }catch(e){note.textContent=e.message}
 }
+$('#updates').onclick=()=>{
+ const p=modal('Updates · '+$('header small').textContent);
+ const status=item(p,'p',Native.updateStatus(),'hint');
+ btn(p,'Check for updates',()=>{status.textContent='Checking…';Native.checkUpdates()},'primary block');
+ const label=item(p,'label','','line');
+ item(label,'span','Automatic updates');
+ const toggle=item(label,'input');toggle.type='checkbox';toggle.checked=Native.autoUpdates();
+ toggle.onchange=()=>Native.setAutoUpdates(toggle.checked);
+ btn(p,'Install access & recovery',()=>{dialog.close();Native.classic()},'block');
+ const timer=setInterval(()=>{
+  if(!dialog.open||!status.isConnected){clearInterval(timer);return}
+  status.textContent=Native.updateStatus()
+ },750)
+}

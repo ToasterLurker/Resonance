@@ -20,8 +20,8 @@ public class Updates extends BroadcastReceiver {
     private static final Handler ui=new Handler(Looper.getMainLooper());
     private static Activity active;
     private static TextView label;
-    private static SharedPreferences prefs(Context c){return c.getSharedPreferences("updates",0);}
-    private static boolean enabled(Context c){return prefs(c).getBoolean("auto",true);}
+    static SharedPreferences prefs(Context c){return c.getSharedPreferences("updates",0);}
+    static boolean enabled(Context c){return prefs(c).getBoolean("auto",true);}
     private static void status(Context c,String message){
         prefs(c).edit().putString("status",message).apply();
         ui.post(()->{if(label!=null)label.setText(message);});
@@ -45,17 +45,18 @@ public class Updates extends BroadcastReceiver {
         }
         public boolean onStopJob(JobParameters p){return false;}
     }
+    static void setAuto(Context c,boolean on){
+        prefs(c).edit().putBoolean("auto",on).apply();
+        schedule(c);
+        if(on)queue(c,false);
+    }
     static void controls(Main a){
         LinearLayout group=a.box(1);
         a.editor.addView(group,2);
         CheckBox auto=new CheckBox(a);
         auto.setText("Automatically check and install updates");
         auto.setChecked(enabled(a));
-        auto.setOnCheckedChangeListener((v,b)->{
-            prefs(a).edit().putBoolean("auto",b).apply();
-            schedule(a);
-            if(b)queue(a,false);
-        });
+        auto.setOnCheckedChangeListener((v,b)->setAuto(a,b));
         group.addView(auto);
         LinearLayout row=a.box(0);group.addView(row);
         a.action(row,"Check for updates",v->queue(a,true));
@@ -81,7 +82,7 @@ public class Updates extends BroadcastReceiver {
         if(enabled(a))queue(a,false);
     }
     static void pause(Main a){if(active==a){active=null;label=null;}}
-    private static void queue(Context c,boolean manual){
+    static void queue(Context c,boolean manual){
         Context app=c.getApplicationContext();
         worker.execute(()->check(app,manual));
     }

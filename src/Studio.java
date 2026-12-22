@@ -54,6 +54,10 @@ public class Studio extends Activity {
         @JavascriptInterface public void expand(boolean on){runOnUiThread(()->Studio.this.expand(on));}
         @JavascriptInterface public String sample(){synchronized(scene){return LocalPage.sample(scene);}}
         @JavascriptInterface public void listen(boolean want){runOnUiThread(()->playback(want));}
+        @JavascriptInterface public String updateStatus(){return Updates.prefs(Studio.this).getString("status","Updates from GitHub Releases");}
+        @JavascriptInterface public boolean autoUpdates(){return Updates.enabled(Studio.this);}
+        @JavascriptInterface public void checkUpdates(){Updates.queue(Studio.this,true);}
+        @JavascriptInterface public void setAutoUpdates(boolean on){runOnUiThread(()->Updates.setAuto(Studio.this,on));}
         @JavascriptInterface public void classic(){runOnUiThread(()->startActivity(new Intent(Studio.this,Main.class)));}
         @JavascriptInterface public void apply(String target,String json,String image){
             if(image.length()>1600000||json.length()>2000000){runOnUiThread(()->toast("Scene too large. Try a smaller mix."));return;}
