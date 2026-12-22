@@ -1,6 +1,8 @@
 # Resonance Live
 Native Android 10+ prototype. Java and hardware Canvas, one saved mix. Network access is used for GitHub updates. No audio is saved or uploaded.
  
+Fresh installs start with an empty mix. Add an effect or load the Original preset to see Aurora and Spectrum. Only active layers appear in the editor. Switch a layer off to hide it, then use + Add layer → Restore hidden to bring back its settings. Remove deletes it from the current mix.
+
 Use + Add layer to append any effect. Edit → Duplicate inserts an independent copy immediately after the original. Copies initially overlap. Horizontal and Vertical place the anchor between 0% and 100%. Rotation turns clockwise around that point. Use − and + for single steps and ↺ to reset each axis. The preview and wallpaper clip at their edges. Presets include the whole layer list.
 
 Open Spectrum → Edit → Layout to change how the bars move. Mirror and Side mirror grow in both directions. Up, Down, Left and Right grow from a fixed baseline. Ring out, Ring in and Ring both wrap the frequencies clockwise around a circle. Set Vertical for Up and Down or Horizontal for Left and Right near 85 for Up or Left and 15 for Down or Right to leave more space. Layout and bar shape save independently in each preset. Older presets use Mirror.

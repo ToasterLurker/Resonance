@@ -28,6 +28,29 @@ final class Mix {
                 rows.add(row);
             }
         }
+        static Stack initial(Map<String,?> data){
+            // Only a fresh install starts blank. Empty legacy preset data means Original.
+            return new Stack(data.isEmpty()?Collections.singletonMap("count",0):data);
+        }
+        List<Integer> activeIds(){
+            List<Integer> ids=new ArrayList<>();
+            for(int i=0;i<rows.size();i++)if(Boolean.TRUE.equals(rows.get(i).get("on")))ids.add(i);
+            return ids;
+        }
+        List<Integer> hiddenIds(){
+            List<Integer> ids=new ArrayList<>();
+            for(int i=0;i<rows.size();i++){
+                Map<String,Object> row=rows.get(i);
+                // Untouched disabled slots in legacy presets have no settings to recover.
+                if(Boolean.FALSE.equals(row.get("on"))&&row.size()>2)ids.add(i);
+            }
+            return ids;
+        }
+        void show(int id,boolean enabled){
+            Map<String,Object> row=rows.get(id);
+            row.put("on",enabled);
+            if(!enabled)row.putIfAbsent("rotation",0);
+        }
         void add(int type){
             Map<String,Object> row=new HashMap<>();
             row.put("type",type);

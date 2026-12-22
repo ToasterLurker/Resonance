@@ -180,18 +180,39 @@ public class Main extends Activity {
         layers.removeAllViews();
         LinearLayout add=box(0);
         layers.addView(add);
-        action(add,"+  Add layer",v->new AlertDialog.Builder(this)
-            .setTitle("Add effect").setItems(Scene.effects,(dialog,type)->{
-                Mix.Stack stack=current();
-                stack.add(type);
-                showStack(stack,stack.rows.size()-1);
-            }).show());
-        int total=scene.prefs.getInt("count",0);
+        action(add,"+  Add layer",v->chooseLayer());
+        Mix.Stack stack=current();
+        java.util.List<Integer> active=stack.activeIds();
+        if(active.isEmpty())layers.addView(label("No active layers. Add a layer or load a preset to start.",14,muted));
         int[] index=new int[Scene.effects.length];
-        for(int id=0;id<total;id++){
+        for(int id:active){
             int type=scene.get(id,"type",0);
             layer(id,type,Scene.effects[type]+" "+(++index[type]),id==focus);
         }
+    }
+    void chooseLayer(){
+        Mix.Stack stack=current();
+        java.util.List<Integer> hidden=stack.hiddenIds();
+        AlertDialog.Builder menu=new AlertDialog.Builder(this).setTitle("Add effect")
+            .setItems(Scene.effects,(dialog,type)->{
+                stack.add(type);
+                showStack(stack,stack.rows.size()-1);
+            }).setNegativeButton("Cancel",null);
+        if(!hidden.isEmpty())menu.setNeutralButton("Restore hidden",(dialog,which)->{
+            String[] choices=new String[hidden.size()];
+            for(int n=0;n<choices.length;n++){
+                int id=hidden.get(n);
+                choices[n]=Scene.effects[scene.get(id,"type",0)]+"  ·  X "+scene.get(id,"x",50)
+                    +"%  Y "+scene.get(id,"y",50)+"%  ·  "+scene.get(id,"rotation",0)+"°";
+            }
+            new AlertDialog.Builder(this).setTitle("Restore hidden layer")
+                .setItems(choices,(d,n)->{
+                    int id=hidden.get(n);
+                    stack.show(id,true);
+                    showStack(stack,id);
+                }).setNegativeButton("Cancel",null).show();
+        });
+        menu.show();
     }
     void layer(int id,int type,String name,boolean expanded){
         LinearLayout group=box(1),head=box(0),body=box(1);
@@ -201,7 +222,13 @@ public class Main extends Activity {
         group.addView(head);group.addView(body);body.setVisibility(View.GONE);
         Switch toggle=new Switch(this);toggle.setText(name);toggle.setTextSize(16);
         toggle.setChecked(scene.prefs.getBoolean("on"+id,false));
-        toggle.setOnCheckedChangeListener((v,b)->scene.prefs.edit().putBoolean("on"+id,b).apply());
+        toggle.setOnCheckedChangeListener((v,b)->{
+            if(b)return;
+            Mix.Stack stack=current();
+            stack.show(id,false);
+            showStack(stack,-1);
+            Toast.makeText(this,"Hidden · Add layer → Restore hidden",Toast.LENGTH_SHORT).show();
+        });
         head.addView(toggle,new LinearLayout.LayoutParams(0,dp(52),2));
         TextView button=action(head,"Edit  +",v->{
             boolean open=body.getVisibility()!=View.VISIBLE;

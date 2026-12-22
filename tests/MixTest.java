@@ -2,6 +2,25 @@ package studio.resonance.live;
 import java.util.*;
 public class MixTest {
     public static void main(String[] args){
+        assert Mix.Stack.initial(Collections.emptyMap()).activeIds().isEmpty();
+        Mix.Stack original=new Mix.Stack(Mix.decode(Mix.values[0]));
+        assert original.activeIds().equals(Arrays.asList(0,2));
+        assert original.hiddenIds().isEmpty();
+        Mix.Stack active=new Mix.Stack(Mix.decode("on2=false on4=true"));
+        assert active.activeIds().equals(Arrays.asList(0,4));
+        active.add(4);
+        active.rows.get(6).put("x",17);
+        active.show(4,false);
+        assert active.activeIds().equals(Arrays.asList(0,6));
+        assert active.hiddenIds().equals(Collections.singletonList(4));
+        active.show(6,false);
+        active.show(0,false);
+        assert active.activeIds().isEmpty();
+        active=new Mix.Stack(Mix.decode(Mix.encode(active.flatten())));
+        active.show(6,true);
+        assert active.activeIds().equals(Collections.singletonList(6));
+        assert active.rows.get(6).get("x").equals(17);
+        System.out.println("PASS: empty start, active-only list, disabled slots, hidden duplicates and restore");
         assert Mix.names.length==Mix.values.length;
         for(String preset:Mix.values){
             Map<String,Object> mix=Mix.decode(preset);

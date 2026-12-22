@@ -25,7 +25,7 @@ class Scene {
     Scene(Context c){
         app=c.getApplicationContext();
         prefs=app.getSharedPreferences("mix",0);
-        if(!prefs.contains("count"))replace(new Mix.Stack(prefs.getAll()));
+        if(!prefs.contains("count"))replace(Mix.Stack.initial(prefs.getAll()));
     }
     void replace(Mix.Stack stack){
         SharedPreferences.Editor edit=prefs.edit().clear();
