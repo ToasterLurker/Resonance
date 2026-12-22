@@ -1,6 +1,8 @@
 # Resonance Live
 Native Android 10+ prototype. Java and hardware Canvas, one saved mix. Network access is used for GitHub updates. No audio is saved or uploaded.
  
+Open Spectrum → Edit → Layout to change how the bars move. Mirror and Side mirror grow in both directions. Up, Down, Left and Right grow from a fixed baseline. Ring out, Ring in and Ring both wrap the frequencies clockwise around a circle. Set Position near 85 for Up or Left and 15 for Down or Right to leave more space. Layout and bar shape save independently in each preset. Older presets use Mirror.
+
 Open Spectrum → Edit → Bar shape to choose Rounded (original), Square, Diamond, Spikes, Blocks or Dots. One selection applies to all 48 bands and is saved for the app and live wallpaper.
 
 Use Save as to name a snapshot before experimenting. Presets contains your saves and four built-in mixes. Loading replaces the active mix in the app and wallpaper. Undo load returns to the mix immediately before the last load. Saving under an existing name asks before replacing it. Deleting a saved mix leaves the active one intact.

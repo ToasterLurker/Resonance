@@ -116,10 +116,12 @@ public class Main extends Activity {
         setContentView(root);
     }
     // Spectrum appearance
-    void shapes(LinearLayout body){
-        body.addView(label("Bar shape",15,muted));
-        LinearLayout[] choices=new LinearLayout[Bar.names.length];
-        int current=scene.get(2,"shape",0);
+    void shapes(LinearLayout body,boolean layout){
+        String[] names=layout?Spectrum.names:Bar.names;
+        String key=layout?"layout":"shape";
+        body.addView(label(layout?"Layout":"Bar shape",15,muted));
+        LinearLayout[] choices=new LinearLayout[names.length];
+        int current=scene.get(2,key,0);
         LinearLayout row=null;
         for(int n=0;n<choices.length;n++){
             final int shape=n;
@@ -128,26 +130,37 @@ public class Main extends Activity {
             choices[n]=tile;
             tile.setGravity(Gravity.CENTER);
             tile.setFocusable(true);
-            tile.setContentDescription(Bar.names[n]+" bars");
+            tile.setContentDescription(names[n]+(layout?" layout":" bars"));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
             lp.setMargins(dp(3),dp(3),dp(3),dp(3));
             row.addView(tile,lp);
             tile.addView(new View(this){
                 final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
                 final Bar sample=new Bar();
+                final Spectrum band=new Spectrum();
                 final float[] heights={.27f,.63f,1,.48f,.76f};
                 protected void onDraw(Canvas canvas){
                     float dx=Math.min(dp(12),getWidth()/6f);
                     ink.setColor(tile.isSelected()?mint:muted);
+                    if(layout){
+                        int count=shape>=6?16:7;
+                        float pos=(shape==1||shape==4)?.85f:(shape==2||shape==5)?.15f:.5f;
+                        for(int k=0;k<count;k++){
+                            band.place(shape,k,count,getWidth(),getHeight(),pos,
+                                heights[k%5]*getHeight()*(shape>=6?.8f:.61f));
+                            sample.render(canvas,ink,0,band);
+                        }
+                        return;
+                    }
                     for(int k=0;k<5;k++)
                         sample.draw(canvas,ink,shape,getWidth()/2f+(k-2)*dx,
                             getHeight()/2f,dx*.28f,heights[k]*dp(16));
                 }
             },-1,dp(48));
-            tile.addView(label(Bar.names[n],13,Color.WHITE));
+            tile.addView(label(names[n],13,Color.WHITE));
             selectTile(tile,n==current);
             tile.setOnClickListener(v->{
-                scene.prefs.edit().putInt("2shape",shape).apply();
+                scene.prefs.edit().putInt("2"+key,shape).apply();
                 for(LinearLayout option:choices)selectTile(option,option==v);
             });
         }
@@ -176,7 +189,12 @@ public class Main extends Activity {
             body.setVisibility(open?View.VISIBLE:View.GONE);
             ((TextView)v).setText(open?"Close  −":"Edit  +");
         });
-        if(i==2)shapes(body);
+        if(i==2){
+            shapes(body,true);
+            slider(body,i,"y","Position",50,100);
+            body.addView(label("Position moves sideways layouts left to right and all others top to bottom.",13,muted));
+            shapes(body,false);
+        }
         for(int p=0;p<3;p++){
             final int index=p;
             String property=new String[]{"Size","Hue","Opacity"}[p];
@@ -193,7 +211,7 @@ public class Main extends Activity {
         slider(body,i,"size","Scale",100,200);
         slider(body,i,"hue","Base hue",i==0?265:162+i*6,359);
         slider(body,i,"opacity","Opacity",85,100);
-        if(i!=5)slider(body,i,"y","Vertical position",50,100);
+        if(i!=5&&i!=2)slider(body,i,"y","Vertical position",50,100);
     }
     void slider(LinearLayout b,int i,String key,String name,int start,int max){
         int val=scene.get(i,key,start);

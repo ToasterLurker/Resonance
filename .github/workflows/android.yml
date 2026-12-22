@@ -21,9 +21,10 @@ jobs:
       - name: Test and compile
         run: |
           set -eu
-          javac -d "$RUNNER_TEMP/classes" src/Bands.java src/Mix.java tests/*.java
+          javac -d "$RUNNER_TEMP/classes" src/Bands.java src/Mix.java src/Spectrum.java tests/*.java
           java -ea -cp "$RUNNER_TEMP/classes" studio.resonance.live.BandsTest
           java -ea -cp "$RUNNER_TEMP/classes" studio.resonance.live.MixTest
+          java -ea -cp "$RUNNER_TEMP/classes" studio.resonance.live.SpectrumTest
           if [[ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" || ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0' 'platforms;android-35'
           fi

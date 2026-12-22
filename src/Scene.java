@@ -12,6 +12,7 @@ class Scene {
     final Context app;
     final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
     final Path path=new Path();
+    final Spectrum band=new Spectrum();
     final Bar bar=new Bar();
     final Bands bands=new Bands();
     final float[] smooth=new float[48], mod=new float[18], hsv={0,.65f,1};
@@ -110,12 +111,13 @@ class Scene {
                 }
                 break;
             case 2:
-                float dx=w/53;
+                int layout=get(2,"layout",0);
+                float position=get(2,"y",50)/100f;
                 int shape=get(2,"shape",0);
                 for(int k=0;k<48;k++){
-                    float v=scale*smooth[k]*.58f;
+                    band.place(layout,k,48,w,h,position,scale*smooth[k]);
                     tint(hue+k*1.6f,alpha);
-                    bar.draw(c,pen,shape,dx*(k+3),y,dx*.28f,v);
+                    bar.render(c,pen,shape,band);
                 }
                 break;
             case 4:
